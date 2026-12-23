@@ -22,7 +22,7 @@ Runs every 5 minutes via launchd and kills processes that meet **structural crit
 - **Excess duplicates** — more than 3 instances of the same MCP server under the same parent
 
 **Runaway process cleanup:**
-- Kills orphaned Wine processes (`winedevice`, `wine64-preloader`, `wineserver`) only when CrossOver is not running
+- Kills orphaned Wine processes (`winedevice`, `wine64-preloader`, `wineserver`) only when neither CrossOver nor any Windows app (a game, a mod manager) is running
 
 ### Safety features
 

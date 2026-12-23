@@ -527,10 +527,19 @@ RUNAWAY_PATTERNS=(
   "wineserver"
 )
 
-# Only kill Wine processes if CrossOver is not running (i.e. they're orphaned).
-crossover_running=$(pgrep -f "CrossOver" 2>/dev/null)
+# Wine's own background processes. Any other .exe is a Windows app in use.
+WINE_SERVICES='services|winedevice|plugplay|svchost|rpcss|explorer|conhost|cmd|start|wineboot|winemenubuilder|tabtip'
 
-if [[ -z "$crossover_running" ]]; then
+# Only kill Wine processes if CrossOver is not running and no Windows app is
+# open (i.e. they're orphaned). wineserver always has ppid=1, also under a
+# running game (Sikarugir, Whisky, plain Wine), and killing it freezes the game.
+crossover_running=$(pgrep -f "CrossOver" 2>/dev/null)
+wine_app_running=$(ps -axo comm= | grep -iE '\.exe$' | sed -E 's|.*[/\\]||' \
+  | grep -viE "^(${WINE_SERVICES})\.exe$" | head -1)
+
+if [[ -n "$wine_app_running" ]]; then
+  log_v "Windows app $wine_app_running is running — skipping Wine cleanup"
+elif [[ -z "$crossover_running" ]]; then
   for pattern in "${RUNAWAY_PATTERNS[@]}"; do
     while IFS= read -r line; do
       [[ -z "$line" ]] && continue
